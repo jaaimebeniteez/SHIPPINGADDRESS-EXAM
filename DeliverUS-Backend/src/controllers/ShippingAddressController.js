@@ -63,30 +63,21 @@ const ShippingAddressController = {
     const userId = req.user.id
 
     try {
-      await ShippingAddress.update(
-        { isDefault: false },
-        {
-          where: {
-            userId,
-            id: { [Op.ne]: shippingAddressId }
-          }
-        }
-      )
+      const address = await ShippingAddress.findOne({ where: { id: shippingAddressId } })
 
-      await ShippingAddress.update(
-        { isDefault: true },
-        {
-          where: {
-            id: shippingAddressId,
-            userId
-          }
+      await ShippingAddress.update({ isDefault: false }, {
+        where: {
+          id: { [Op.ne]: shippingAddressId }
         }
-      )
+      })
 
-      const updatedAddress = await ShippingAddress.findByPk(shippingAddressId)
-      return res.json(updatedAddress)
-    } catch (err) {
-      return res.status(500).send(err)
+      address.isDefault = true
+      await address.save()
+
+      return res.status(200).json(address)
+    } catch (error) {
+      console.error('Error en markDefault:', error)
+      return res.status(500).json({ message: 'Internal server error' })
     }
   }
 }

@@ -1,14 +1,17 @@
 import { ShippingAddress } from '../models/models.js'
 
 export const checkShippingAddressOwnership = async (req, res, next) => {
-  // TODO
   try {
-    const shippingAddress = await ShippingAddress.findByPk(req.params.shippingAddressId)
-    if (req.user.id === shippingAddress.userId) {
-      return next()
+    const shippingAddressId = req.params.shippingAddressId
+    const shippingaddress = await ShippingAddress.findByPk(shippingAddressId)
+
+    if (shippingaddress.userId !== req.user.id) {
+      return res.status(403).json({ message: 'Forbidden' })
     }
-    return res.status(403).send('Not enough privileges. This entity does not belong to you')
-  } catch (err) {
-    return res.status(500).send(err)
+
+    next()
+  } catch (error) {
+    console.error('Error in checkShippingAddressOwnership middleware:', error)
+    return res.status(500).json({ message: 'Internal server error' })
   }
 }

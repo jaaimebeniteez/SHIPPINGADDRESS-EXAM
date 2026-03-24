@@ -1,4 +1,4 @@
-import { } from 'express-validator'
+import {check} from 'express-validator'
 
 const create = [
   // TODO
@@ -7,7 +7,7 @@ const create = [
   check('city').exists().isString().isLength({ min: 1, max: 255 }).trim(),
   check('zipCode').exists().isString().isLength({ min: 1, max: 255 }).trim(),
   check('province').exists().isString().isLength({ min: 1, max: 255 }).trim(),
-  check('isDefault').exists().isBoolean().toBoolean()
+  check('isDefault').optional().isBoolean().toBoolean()
 ]
 
 const update = [
